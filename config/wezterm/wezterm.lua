@@ -6,22 +6,23 @@ local config = {}
 config.automatically_reload_config = true
 
 -- Load theme
-local theme_file = wezterm.home_dir .. "/.config/omarchy/current/theme/wezterm.lua"
-local f = io.open(theme_file, "r")
+local home_dir = wezterm.home_dir or os.getenv("HOME")
+if home_dir and home_dir ~= "" then
+	local theme_file = home_dir .. "/.config/omarchy/current/theme/wezterm.lua"
+	local f = io.open(theme_file, "r")
 
-if f ~= nil then
-	f:close()
-	local ok, theme = pcall(dofile, theme_file)
-	if ok and type(theme) == "table" then
-		for k, v in pairs(theme) do
-			config[k] = v
+	if f ~= nil then
+		f:close()
+		local ok, theme = pcall(dofile, theme_file)
+		if ok and type(theme) == "table" then
+			config.colors = theme
+		else
+			wezterm.log_warn("theme.lua did not return a valid color_scheme")
+			config.color_scheme = "Catppuccin Mocha"
 		end
 	else
-		wezterm.log_warn("theme.lua did not return a valid color_scheme")
 		config.color_scheme = "Catppuccin Mocha"
 	end
-else
-	config.color_scheme = "Catppuccin Mocha"
 end
 
 -- Font
